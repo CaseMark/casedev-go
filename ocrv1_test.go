@@ -109,8 +109,8 @@ func TestOcrV1ProcessWithOptionalParams(t *testing.T) {
 				Format: githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.OcrV1ProcessParamsFeaturesTablesFormatCsv),
 			}),
 		}),
-		ResultBucket: githubcomcasemarkcasedevgo.F("my-ocr-results"),
-		ResultPrefix: githubcomcasemarkcasedevgo.F("ocr/2024/"),
+		ResultBucket: githubcomcasemarkcasedevgo.F("result_bucket"),
+		ResultPrefix: githubcomcasemarkcasedevgo.F("result_prefix"),
 	})
 	if err != nil {
 		var apierr *githubcomcasemarkcasedevgo.Error
