@@ -333,9 +333,11 @@ type OcrV1ProcessParams struct {
 	Engine param.Field[OcrV1ProcessParamsEngine] `json:"engine"`
 	// Additional processing options
 	Features param.Field[OcrV1ProcessParamsFeatures] `json:"features"`
-	// S3 bucket to store results
+	// No longer supported. Results are stored by Case.dev and fetched with the
+	// download endpoints; requests that set this field are rejected with 400.
 	ResultBucket param.Field[string] `json:"result_bucket"`
-	// S3 key prefix for results
+	// No longer supported. Results are stored by Case.dev and fetched with the
+	// download endpoints; requests that set this field are rejected with 400.
 	ResultPrefix param.Field[string] `json:"result_prefix"`
 }
 
