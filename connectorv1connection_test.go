@@ -207,6 +207,7 @@ func TestConnectorV1ConnectionNewMicrosoftAdminApprovalWithOptionalParams(t *tes
 		context.TODO(),
 		"id",
 		githubcomcasemarkcasedevgo.ConnectorV1ConnectionNewMicrosoftAdminApprovalParams{
+			Tenant:                githubcomcasemarkcasedevgo.F("tenant"),
 			XCaseConnectorSubject: githubcomcasemarkcasedevgo.F("x-case-connector-subject"),
 		},
 	)

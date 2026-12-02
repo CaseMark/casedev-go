@@ -147,10 +147,12 @@ func (r *ConnectorV1ConnectionService) NewFolder(ctx context.Context, id string,
 
 // Create a seven-day, replaceable IT approval link for a pending Microsoft or
 // Outlook connection. Approval does not connect an account. Only the connector's
-// delegated read scopes are requested.
-func (r *ConnectorV1ConnectionService) NewMicrosoftAdminApproval(ctx context.Context, id string, body ConnectorV1ConnectionNewMicrosoftAdminApprovalParams, opts ...option.RequestOption) (res *ConnectorV1ConnectionNewMicrosoftAdminApprovalResponse, err error) {
-	if body.XCaseConnectorSubject.Present {
-		opts = append(opts, option.WithHeader("x-case-connector-subject", fmt.Sprintf("%v", body.XCaseConnectorSubject)))
+// delegated read scopes are requested. Pass the member's Microsoft organization as
+// `tenant` so only that organization's administrators can approve; without it, an
+// administrator of any organization can approve for their own.
+func (r *ConnectorV1ConnectionService) NewMicrosoftAdminApproval(ctx context.Context, id string, params ConnectorV1ConnectionNewMicrosoftAdminApprovalParams, opts ...option.RequestOption) (res *ConnectorV1ConnectionNewMicrosoftAdminApprovalResponse, err error) {
+	if params.XCaseConnectorSubject.Present {
+		opts = append(opts, option.WithHeader("x-case-connector-subject", fmt.Sprintf("%v", params.XCaseConnectorSubject)))
 	}
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -158,7 +160,7 @@ func (r *ConnectorV1ConnectionService) NewMicrosoftAdminApproval(ctx context.Con
 		return nil, err
 	}
 	path := fmt.Sprintf("connectors/v1/connections/%s/microsoft-admin-approval", id)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, nil, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
 	return res, err
 }
 
@@ -1066,7 +1068,14 @@ func (r ConnectorV1ConnectionNewFolderParams) MarshalJSON() (data []byte, err er
 }
 
 type ConnectorV1ConnectionNewMicrosoftAdminApprovalParams struct {
+	// Microsoft organization to approve: its verified domain (for example, the domain
+	// of the member's work email) or tenant ID.
+	Tenant                param.Field[string] `json:"tenant"`
 	XCaseConnectorSubject param.Field[string] `header:"x-case-connector-subject"`
+}
+
+func (r ConnectorV1ConnectionNewMicrosoftAdminApprovalParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
 }
 
 type ConnectorV1ConnectionListContentsParams struct {
