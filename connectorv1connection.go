@@ -145,9 +145,9 @@ func (r *ConnectorV1ConnectionService) NewFolder(ctx context.Context, id string,
 	return err
 }
 
-// Create a seven-day, replaceable IT approval link for a pending Microsoft
-// connection. Approval does not connect an account. Only delegated document read
-// scopes are requested.
+// Create a seven-day, replaceable IT approval link for a pending Microsoft or
+// Outlook connection. Approval does not connect an account. Only the connector's
+// delegated read scopes are requested.
 func (r *ConnectorV1ConnectionService) NewMicrosoftAdminApproval(ctx context.Context, id string, body ConnectorV1ConnectionNewMicrosoftAdminApprovalParams, opts ...option.RequestOption) (res *ConnectorV1ConnectionNewMicrosoftAdminApprovalResponse, err error) {
 	if body.XCaseConnectorSubject.Present {
 		opts = append(opts, option.WithHeader("x-case-connector-subject", fmt.Sprintf("%v", body.XCaseConnectorSubject)))
