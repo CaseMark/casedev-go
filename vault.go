@@ -991,12 +991,14 @@ const (
 	VaultNewParamsEmbeddingModelCohereEmbedV4_0                  VaultNewParamsEmbeddingModel = "cohere/embed-v4.0"
 	VaultNewParamsEmbeddingModelGoogleGeminiEmbedding2           VaultNewParamsEmbeddingModel = "google/gemini-embedding-2"
 	VaultNewParamsEmbeddingModelCasemarkEmbedV1                  VaultNewParamsEmbeddingModel = "casemark/embed-v1"
+	VaultNewParamsEmbeddingModelCasemarkEmbedV2                  VaultNewParamsEmbeddingModel = "casemark/embed-v2"
+	VaultNewParamsEmbeddingModelCasemarkEmbedV3                  VaultNewParamsEmbeddingModel = "casemark/embed-v3"
 	VaultNewParamsEmbeddingModelCasemarkLlamaNemotronEmbedVl1bV2 VaultNewParamsEmbeddingModel = "casemark/llama-nemotron-embed-vl-1b-v2"
 )
 
 func (r VaultNewParamsEmbeddingModel) IsKnown() bool {
 	switch r {
-	case VaultNewParamsEmbeddingModelOpenAITextEmbedding3Small, VaultNewParamsEmbeddingModelOpenAITextEmbedding3Large, VaultNewParamsEmbeddingModelVoyageVoyage3_5, VaultNewParamsEmbeddingModelVoyageVoyageLaw2, VaultNewParamsEmbeddingModelCohereEmbedV4_0, VaultNewParamsEmbeddingModelGoogleGeminiEmbedding2, VaultNewParamsEmbeddingModelCasemarkEmbedV1, VaultNewParamsEmbeddingModelCasemarkLlamaNemotronEmbedVl1bV2:
+	case VaultNewParamsEmbeddingModelOpenAITextEmbedding3Small, VaultNewParamsEmbeddingModelOpenAITextEmbedding3Large, VaultNewParamsEmbeddingModelVoyageVoyage3_5, VaultNewParamsEmbeddingModelVoyageVoyageLaw2, VaultNewParamsEmbeddingModelCohereEmbedV4_0, VaultNewParamsEmbeddingModelGoogleGeminiEmbedding2, VaultNewParamsEmbeddingModelCasemarkEmbedV1, VaultNewParamsEmbeddingModelCasemarkEmbedV2, VaultNewParamsEmbeddingModelCasemarkEmbedV3, VaultNewParamsEmbeddingModelCasemarkLlamaNemotronEmbedVl1bV2:
 		return true
 	}
 	return false
