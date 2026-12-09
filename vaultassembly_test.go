@@ -85,8 +85,9 @@ func TestVaultAssemblyNewWithOptionalParams(t *testing.T) {
 				MaxDpi:     githubcomcasemarkcasedevgo.F(int64(72)),
 				Quality:    githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultAssemblyNewParamsCompressionQualityHigh),
 			}),
-			Linearize: githubcomcasemarkcasedevgo.F(true),
-			PageSize:  githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultAssemblyNewParamsPageSizeLetter),
+			Linearize:   githubcomcasemarkcasedevgo.F(true),
+			Orientation: githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultAssemblyNewParamsOrientationPortrait),
+			PageSize:    githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultAssemblyNewParamsPageSizeLetter),
 		},
 	)
 	if err != nil {

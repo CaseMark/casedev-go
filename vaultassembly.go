@@ -342,6 +342,9 @@ type VaultAssemblyNewParams struct {
 	Compression param.Field[VaultAssemblyNewParamsCompression] `json:"compression"`
 	// Optimize volumes for web viewing
 	Linearize param.Field[bool] `json:"linearize"`
+	// With pageSize "letter", put landscape pages on a portrait sheet too, turned a
+	// quarter turn counter-clockwise at full size so their text reads bottom to top
+	Orientation param.Field[VaultAssemblyNewParamsOrientation] `json:"orientation"`
 	// Put every page upright on a US Letter sheet: a page whose text reads sideways or
 	// upside down is turned so it reads left to right, then portrait pages go on a
 	// portrait sheet and landscape pages on a landscape sheet, other sizes scaled to
@@ -624,6 +627,22 @@ const (
 func (r VaultAssemblyNewParamsCompressionQuality) IsKnown() bool {
 	switch r {
 	case VaultAssemblyNewParamsCompressionQualityHigh, VaultAssemblyNewParamsCompressionQualityStandard, VaultAssemblyNewParamsCompressionQualitySmall:
+		return true
+	}
+	return false
+}
+
+// With pageSize "letter", put landscape pages on a portrait sheet too, turned a
+// quarter turn counter-clockwise at full size so their text reads bottom to top
+type VaultAssemblyNewParamsOrientation string
+
+const (
+	VaultAssemblyNewParamsOrientationPortrait VaultAssemblyNewParamsOrientation = "portrait"
+)
+
+func (r VaultAssemblyNewParamsOrientation) IsKnown() bool {
+	switch r {
+	case VaultAssemblyNewParamsOrientationPortrait:
 		return true
 	}
 	return false
