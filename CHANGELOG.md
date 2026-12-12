@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.70.0](https://github.com/CaseMark/casedev-go/compare/v0.69.0...v0.70.0) (2026-12-12)
+
+
+### Features
+
+* **api:** api update ([6cdb94a](https://github.com/CaseMark/casedev-go/commit/6cdb94a882e4c34772517502189f4ab4f574e3a1))
+
 ## [0.69.0](https://github.com/CaseMark/casedev-go/compare/v0.68.0...v0.69.0) (2026-12-09)
 
 
