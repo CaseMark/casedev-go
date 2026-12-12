@@ -150,9 +150,9 @@ func (r *VaultObjectService) NewPresignedURL(ctx context.Context, id string, obj
 
 // Downloads a file from a vault by redirecting to a short-lived presigned S3 URL.
 // Useful for retrieving contracts, depositions, case files, and other legal
-// documents stored in your vault. With format=pdf, a spreadsheet downloads as its
-// PDF version (see POST /vault/{id}/objects/{objectId}/pdf); a PDF downloads as
-// usual.
+// documents stored in your vault. With format=pdf, a spreadsheet or presentation
+// downloads as its PDF version (see POST /vault/{id}/objects/{objectId}/pdf); a
+// PDF downloads as usual.
 func (r *VaultObjectService) Download(ctx context.Context, id string, objectID string, query VaultObjectDownloadParams, opts ...option.RequestOption) (res *http.Response, err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "application/octet-stream")}, opts...)
@@ -304,14 +304,17 @@ func (r *VaultObjectService) Organize(ctx context.Context, id string, body Vault
 	return res, err
 }
 
-// Starts making the PDF version of a spreadsheet object (.xlsx, .xlsm, .xlsb,
-// .xls, .ods, .numbers, .csv, .tsv). Spreadsheets get one automatically when they
-// are ingested; call this for objects stored without ingestion, or with force=true
-// to make it again. Each visible sheet prints on landscape Letter at 100% scale,
-// down the rows and then across the columns, with no repeated header rows; hidden
-// sheets, rows and columns are left out and listed. The PDF is a copy: the object,
-// its text and its search index are unchanged. Completion is reported through
-// vault.object.pdf.completed or vault.object.pdf.failed; download it with GET
+// Starts making the PDF version of a spreadsheet (.xlsx, .xlsm, .xlsb, .xls, .ods,
+// .numbers, .csv, .tsv) or presentation (.pptx, .pptm, .ppt, .odp) object. These
+// files get one automatically when they are ingested; call this for objects stored
+// without ingestion, or with force=true to make it again. Each visible sheet
+// prints on landscape Letter at 100% scale, down the rows and then across the
+// columns, with no repeated header rows; hidden sheets, rows and columns are left
+// out and listed. A presentation prints one page per visible slide at the slide's
+// own size, without speaker notes; hidden slides are left out, and `sheets` is
+// empty. The PDF is a copy: the object, its text and its search index are
+// unchanged. Completion is reported through vault.object.pdf.completed or
+// vault.object.pdf.failed; download it with GET
 // /vault/{id}/objects/{objectId}/download?format=pdf.
 func (r *VaultObjectService) ToPdf(ctx context.Context, id string, objectID string, body VaultObjectToPdfParams, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.Options, opts)
