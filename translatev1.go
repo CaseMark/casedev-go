@@ -69,8 +69,9 @@ func (r *TranslateV1Service) Translate(ctx context.Context, body TranslateV1Tran
 }
 
 // Translate one TXT, DOCX, or searchable PDF document. DOCX and PDF translations
-// preserve the source document format and retain as much layout and formatting as
-// possible.
+// use Google and retain as much layout and formatting as possible. For
+// asynchronous Interpres PDF translation, use Vault object translation (POST
+// /vault/{id}/objects/{objectId}/translate).
 func (r *TranslateV1Service) TranslateDocument(ctx context.Context, body TranslateV1TranslateDocumentParams, opts ...option.RequestOption) (res *http.Response, err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "application/octet-stream")}, opts...)
