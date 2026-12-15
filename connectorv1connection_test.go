@@ -28,6 +28,7 @@ func TestConnectorV1ConnectionNewWithOptionalParams(t *testing.T) {
 	_, err := client.Connectors.V1.Connections.New(context.TODO(), githubcomcasemarkcasedevgo.ConnectorV1ConnectionNewParams{
 		Provider:              githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.ConnectorV1ConnectionNewParamsProviderBox),
 		ReturnURL:             githubcomcasemarkcasedevgo.F("return_url"),
+		ExpectedAccountEmail:  githubcomcasemarkcasedevgo.F("dev@stainless.com"),
 		ScopeTier:             githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.ConnectorV1ConnectionNewParamsScopeTierBoxReadwrite),
 		XCaseConnectorSubject: githubcomcasemarkcasedevgo.F("x-case-connector-subject"),
 	})
