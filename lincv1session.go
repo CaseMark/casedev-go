@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"time"
 
 	"github.com/CaseMark/casedev-go/internal/apijson"
 	"github.com/CaseMark/casedev-go/internal/apiquery"
@@ -84,6 +85,44 @@ func (r *LincV1SessionService) Cancel(ctx context.Context, id string, body LincV
 	return err
 }
 
+// Removes all indexed conversation chunks for an owned Linc session and resets its
+// indexing watermark.
+func (r *LincV1SessionService) DeleteIndex(ctx context.Context, id string, opts ...option.RequestOption) (err error) {
+	opts = slices.Concat(r.Options, opts)
+	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return err
+	}
+	path := fmt.Sprintf("linc/v1/sessions/%s/index", id)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodDelete, path, nil, nil, opts...)
+	return err
+}
+
+// Removes all indexed conversation chunks belonging to the caller organization and
+// ownerKey. Intended for user deletion and privacy compliance.
+func (r *LincV1SessionService) DeleteOwnerIndex(ctx context.Context, body LincV1SessionDeleteOwnerIndexParams, opts ...option.RequestOption) (err error) {
+	opts = slices.Concat(r.Options, opts)
+	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
+	path := "linc/v1/sessions/index"
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodDelete, path, body, nil, opts...)
+	return err
+}
+
+// Enqueues (or runs synchronously when sync=true) incremental conversation
+// chunking and embedding for an owned Linc session.
+func (r *LincV1SessionService) Index(ctx context.Context, id string, body LincV1SessionIndexParams, opts ...option.RequestOption) (err error) {
+	opts = slices.Concat(r.Options, opts)
+	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return err
+	}
+	path := fmt.Sprintf("linc/v1/sessions/%s/index", id)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, nil, opts...)
+	return err
+}
+
 // Runtime ingest endpoint for sandbox runtimes. Frames are persisted for replay;
 // terminal frames emit the durable Linc session ended webhook.
 func (r *LincV1SessionService) IngestEvents(ctx context.Context, id string, body LincV1SessionIngestEventsParams, opts ...option.RequestOption) (err error) {
@@ -110,6 +149,20 @@ func (r *LincV1SessionService) ReplaceScope(ctx context.Context, id string, body
 	}
 	path := fmt.Sprintf("linc/v1/sessions/%s/scope", id)
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, body, nil, opts...)
+	return err
+}
+
+// Returns full indexed conversation chunks by 0-based chunk index (maximum 10
+// chunks per call) to expand surrounding context around a session search hit.
+func (r *LincV1SessionService) GetChunks(ctx context.Context, id string, query LincV1SessionGetChunksParams, opts ...option.RequestOption) (err error) {
+	opts = slices.Concat(r.Options, opts)
+	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return err
+	}
+	path := fmt.Sprintf("linc/v1/sessions/%s/chunks", id)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, nil, opts...)
 	return err
 }
 
@@ -155,6 +208,18 @@ func (r *LincV1SessionService) GetState(ctx context.Context, id string, opts ...
 	return err
 }
 
+// Search across indexed Linc conversation chunks using parallel semantic vector
+// search (casemark/embed-v2) and full-text lexical search (english + normalized
+// simple tokens for hard numbers, phone numbers, dates, and codes), fused via
+// Reciprocal Rank Fusion.
+func (r *LincV1SessionService) Search(ctx context.Context, body LincV1SessionSearchParams, opts ...option.RequestOption) (err error) {
+	opts = slices.Concat(r.Options, opts)
+	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
+	path := "linc/v1/sessions/search"
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, nil, opts...)
+	return err
+}
+
 // Forwards a native Pi/Linc RPC command object to the sandbox-local Linc bridge
 // unchanged. The route returns after Pi accepts or rejects the command; native
 // events are read through the events endpoint.
@@ -191,12 +256,18 @@ type LincV1SessionNewParams struct {
 	IdleTimeoutMs param.Field[int64]                             `json:"idleTimeoutMs"`
 	// When true, inject all active org document templates into the
 	// using-document-templates skill.
-	IncludeDocumentTemplates param.Field[bool]   `json:"includeDocumentTemplates"`
-	Model                    param.Field[string] `json:"model"`
+	IncludeDocumentTemplates param.Field[bool] `json:"includeDocumentTemplates"`
+	// Opt-in flag enabling asynchronous conversation chunking and hybrid RAG indexing
+	// after each agent turn completes.
+	IndexEnabled param.Field[bool]   `json:"indexEnabled"`
+	Model        param.Field[string] `json:"model"`
 	// Optional ordered availability fallbacks for this session. Requires an explicit
 	// model. An empty array disables fallbacks; omission preserves existing runtime
 	// behavior. Linc switches within the same session, preserving context.
 	ModelFallbacks param.Field[[]string] `json:"modelFallbacks"`
+	// Optional caller-defined opaque owner identifier used to scope cross-session
+	// hybrid RAG search.
+	OwnerKey param.Field[string] `json:"ownerKey"`
 	// indefinite keeps the runtime and its saved state until the session (or, in
 	// workspace mode, its last conversation) is deleted, so a chat can resume after
 	// any idle gap. The default in workspace mode; standalone chats opt in with it,
@@ -224,7 +295,10 @@ type LincV1SessionNewParams struct {
 	// Skills API slugs to install into the runtime sandbox before the native session
 	// starts.
 	SkillSlugs param.Field[[]string] `json:"skillSlugs"`
-	Title      param.Field[string]   `json:"title"`
+	// Optional flat string key-value tags stored on indexed session chunks for caller
+	// filtering.
+	Tags  param.Field[map[string]string] `json:"tags"`
+	Title param.Field[string]            `json:"title"`
 	// Legacy explicit whole-vault scope. Mutually exclusive with vaultScopes.
 	VaultIDs param.Field[[]string] `json:"vaultIds"`
 	// Exact object allowlist per vault. Empty objectIds denies object access for that
@@ -388,6 +462,31 @@ func (r LincV1SessionCancelParams) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
 }
 
+type LincV1SessionDeleteOwnerIndexParams struct {
+	// Opaque ownerKey whose indexed chunks should be purged.
+	OwnerKey param.Field[string] `query:"ownerKey" api:"required"`
+}
+
+// URLQuery serializes [LincV1SessionDeleteOwnerIndexParams]'s query parameters as
+// `url.Values`.
+func (r LincV1SessionDeleteOwnerIndexParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}
+
+type LincV1SessionIndexParams struct {
+	ForceReindex param.Field[bool]              `json:"forceReindex"`
+	OwnerKey     param.Field[string]            `json:"ownerKey"`
+	Sync         param.Field[bool]              `json:"sync"`
+	Tags         param.Field[map[string]string] `json:"tags"`
+}
+
+func (r LincV1SessionIndexParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
 type LincV1SessionIngestEventsParams struct {
 	// Native Linc event frames to persist for replay.
 	Frames param.Field[[]LincV1SessionIngestEventsParamsFrame] `json:"frames" api:"required"`
@@ -428,6 +527,23 @@ type LincV1SessionReplaceScopeParamsVaultScope struct {
 
 func (r LincV1SessionReplaceScopeParamsVaultScope) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+type LincV1SessionGetChunksParams struct {
+	// 0-based ending chunk index (inclusive). Defaults to start. Maximum window is 10
+	// chunks.
+	End param.Field[int64] `query:"end"`
+	// 0-based starting chunk index (inclusive).
+	Start param.Field[int64] `query:"start"`
+}
+
+// URLQuery serializes [LincV1SessionGetChunksParams]'s query parameters as
+// `url.Values`.
+func (r LincV1SessionGetChunksParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 type LincV1SessionGetEventsParams struct {
@@ -488,6 +604,46 @@ func (r LincV1SessionGetMessagesParams) URLQuery() (v url.Values) {
 		ArrayFormat:  apiquery.ArrayQueryFormatComma,
 		NestedFormat: apiquery.NestedQueryFormatBrackets,
 	})
+}
+
+type LincV1SessionSearchParams struct {
+	// Search query (concepts, ideas, decisions, or hard numbers).
+	Query param.Field[string] `json:"query" api:"required"`
+	// Optional Linc session IDs to exclude (for example, the active session).
+	ExcludeSessionIDs   param.Field[[]string]                        `json:"excludeSessionIds"`
+	MaxChunksPerSession param.Field[int64]                           `json:"maxChunksPerSession"`
+	Method              param.Field[LincV1SessionSearchParamsMethod] `json:"method"`
+	// Optional opaque owner scope set at session creation.
+	OwnerKey param.Field[string] `json:"ownerKey"`
+	// Optional allowlist of Linc session IDs to search.
+	SessionIDs param.Field[[]string] `json:"sessionIds"`
+	// Optional inclusive lower bound on chunk message timestamp (ISO-8601).
+	Since param.Field[time.Time] `json:"since" format:"date-time"`
+	// Optional flat key-value tag filter (JSONB containment).
+	Tags param.Field[map[string]string] `json:"tags"`
+	TopK param.Field[int64]             `json:"topK"`
+	// Optional inclusive upper bound on chunk message timestamp (ISO-8601).
+	Until param.Field[time.Time] `json:"until" format:"date-time"`
+}
+
+func (r LincV1SessionSearchParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+type LincV1SessionSearchParamsMethod string
+
+const (
+	LincV1SessionSearchParamsMethodHybrid  LincV1SessionSearchParamsMethod = "hybrid"
+	LincV1SessionSearchParamsMethodVector  LincV1SessionSearchParamsMethod = "vector"
+	LincV1SessionSearchParamsMethodLexical LincV1SessionSearchParamsMethod = "lexical"
+)
+
+func (r LincV1SessionSearchParamsMethod) IsKnown() bool {
+	switch r {
+	case LincV1SessionSearchParamsMethodHybrid, LincV1SessionSearchParamsMethodVector, LincV1SessionSearchParamsMethodLexical:
+		return true
+	}
+	return false
 }
 
 type LincV1SessionSendRpcParams struct {

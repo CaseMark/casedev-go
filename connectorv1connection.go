@@ -905,6 +905,11 @@ type ConnectorV1ConnectionNewParams struct {
 	Provider param.Field[ConnectorV1ConnectionNewParamsProvider] `json:"provider" api:"required"`
 	// HTTPS URL the user is sent back to after consent.
 	ReturnURL param.Field[string] `json:"return_url" api:"required"`
+	// Verified member email asserted by the authenticated server, never browser input.
+	// Required for subject-scoped communications. For imports, supply only when the
+	// provider returns a matching email; otherwise confirm the connected account
+	// before importing.
+	ExpectedAccountEmail param.Field[string] `json:"expected_account_email" format:"email"`
 	// Provider-specific OAuth permission tier. Omit to use the provider's default. Use
 	// microsoft.account.read to let Microsoft choose a personal or work/school
 	// account. Existing explicit microsoft.read and microsoft.personal.read tiers
