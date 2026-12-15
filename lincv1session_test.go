@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/CaseMark/casedev-go"
 	"github.com/CaseMark/casedev-go/internal/testutil"
@@ -35,16 +36,21 @@ func TestLincV1SessionNewWithOptionalParams(t *testing.T) {
 		}}),
 		IdleTimeoutMs:            githubcomcasemarkcasedevgo.F(int64(0)),
 		IncludeDocumentTemplates: githubcomcasemarkcasedevgo.F(true),
+		IndexEnabled:             githubcomcasemarkcasedevgo.F(true),
 		Model:                    githubcomcasemarkcasedevgo.F("model"),
 		ModelFallbacks:           githubcomcasemarkcasedevgo.F([]string{"string"}),
+		OwnerKey:                 githubcomcasemarkcasedevgo.F("ownerKey"),
 		RuntimeRetention:         githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.LincV1SessionNewParamsRuntimeRetentionIndefinite),
 		RuntimeRetentionDays:     githubcomcasemarkcasedevgo.F(int64(1)),
 		ScopedAPIKey:             githubcomcasemarkcasedevgo.F("scopedApiKey"),
 		ServiceTier:              githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.LincV1SessionNewParamsServiceTierDefault),
 		SkillsDelivery:           githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.LincV1SessionNewParamsSkillsDeliveryLocal),
 		SkillSlugs:               githubcomcasemarkcasedevgo.F([]string{"string"}),
-		Title:                    githubcomcasemarkcasedevgo.F("title"),
-		VaultIDs:                 githubcomcasemarkcasedevgo.F([]string{"string"}),
+		Tags: githubcomcasemarkcasedevgo.F(map[string]string{
+			"foo": "string",
+		}),
+		Title:    githubcomcasemarkcasedevgo.F("title"),
+		VaultIDs: githubcomcasemarkcasedevgo.F([]string{"string"}),
 		VaultScopes: githubcomcasemarkcasedevgo.F([]githubcomcasemarkcasedevgo.LincV1SessionNewParamsVaultScope{{
 			ObjectIDs: githubcomcasemarkcasedevgo.F([]string{"string"}),
 			VaultID:   githubcomcasemarkcasedevgo.F("vaultId"),
@@ -118,6 +124,85 @@ func TestLincV1SessionCancelWithOptionalParams(t *testing.T) {
 	}
 }
 
+func TestLincV1SessionDeleteIndex(t *testing.T) {
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := githubcomcasemarkcasedevgo.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My API Key"),
+	)
+	err := client.Linc.V1.Sessions.DeleteIndex(context.TODO(), "id")
+	if err != nil {
+		var apierr *githubcomcasemarkcasedevgo.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
+func TestLincV1SessionDeleteOwnerIndex(t *testing.T) {
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := githubcomcasemarkcasedevgo.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My API Key"),
+	)
+	err := client.Linc.V1.Sessions.DeleteOwnerIndex(context.TODO(), githubcomcasemarkcasedevgo.LincV1SessionDeleteOwnerIndexParams{
+		OwnerKey: githubcomcasemarkcasedevgo.F("ownerKey"),
+	})
+	if err != nil {
+		var apierr *githubcomcasemarkcasedevgo.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
+func TestLincV1SessionIndexWithOptionalParams(t *testing.T) {
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := githubcomcasemarkcasedevgo.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My API Key"),
+	)
+	err := client.Linc.V1.Sessions.Index(
+		context.TODO(),
+		"id",
+		githubcomcasemarkcasedevgo.LincV1SessionIndexParams{
+			ForceReindex: githubcomcasemarkcasedevgo.F(true),
+			OwnerKey:     githubcomcasemarkcasedevgo.F("ownerKey"),
+			Sync:         githubcomcasemarkcasedevgo.F(true),
+			Tags: githubcomcasemarkcasedevgo.F(map[string]string{
+				"foo": "string",
+			}),
+		},
+	)
+	if err != nil {
+		var apierr *githubcomcasemarkcasedevgo.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
 func TestLincV1SessionIngestEvents(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -173,6 +258,35 @@ func TestLincV1SessionReplaceScopeWithOptionalParams(t *testing.T) {
 				ObjectIDs: githubcomcasemarkcasedevgo.F([]string{"string"}),
 				VaultID:   githubcomcasemarkcasedevgo.F("vaultId"),
 			}}),
+		},
+	)
+	if err != nil {
+		var apierr *githubcomcasemarkcasedevgo.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
+func TestLincV1SessionGetChunksWithOptionalParams(t *testing.T) {
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := githubcomcasemarkcasedevgo.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My API Key"),
+	)
+	err := client.Linc.V1.Sessions.GetChunks(
+		context.TODO(),
+		"id",
+		githubcomcasemarkcasedevgo.LincV1SessionGetChunksParams{
+			End:   githubcomcasemarkcasedevgo.F(int64(0)),
+			Start: githubcomcasemarkcasedevgo.F(int64(0)),
 		},
 	)
 	if err != nil {
@@ -260,6 +374,41 @@ func TestLincV1SessionGetState(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	err := client.Linc.V1.Sessions.GetState(context.TODO(), "id")
+	if err != nil {
+		var apierr *githubcomcasemarkcasedevgo.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
+func TestLincV1SessionSearchWithOptionalParams(t *testing.T) {
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := githubcomcasemarkcasedevgo.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My API Key"),
+	)
+	err := client.Linc.V1.Sessions.Search(context.TODO(), githubcomcasemarkcasedevgo.LincV1SessionSearchParams{
+		Query:               githubcomcasemarkcasedevgo.F("x"),
+		ExcludeSessionIDs:   githubcomcasemarkcasedevgo.F([]string{"string"}),
+		MaxChunksPerSession: githubcomcasemarkcasedevgo.F(int64(1)),
+		Method:              githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.LincV1SessionSearchParamsMethodHybrid),
+		OwnerKey:            githubcomcasemarkcasedevgo.F("ownerKey"),
+		SessionIDs:          githubcomcasemarkcasedevgo.F([]string{"string"}),
+		Since:               githubcomcasemarkcasedevgo.F(time.Now()),
+		Tags: githubcomcasemarkcasedevgo.F(map[string]string{
+			"foo": "string",
+		}),
+		TopK:  githubcomcasemarkcasedevgo.F(int64(1)),
+		Until: githubcomcasemarkcasedevgo.F(time.Now()),
+	})
 	if err != nil {
 		var apierr *githubcomcasemarkcasedevgo.Error
 		if errors.As(err, &apierr) {
