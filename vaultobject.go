@@ -1409,6 +1409,10 @@ func (r VaultObjectAppendParamsMode) IsKnown() bool {
 }
 
 type VaultObjectNewPresignedURLParams struct {
+	// Content-Disposition the S3 response carries for GET (e.g.
+	// `attachment; filename="report.pdf"`), so browsers save the file instead of
+	// opening it. GET only.
+	ContentDisposition param.Field[string] `json:"contentDisposition"`
 	// Content type for PUT operations (optional, defaults to object's content type)
 	ContentType param.Field[string] `json:"contentType"`
 	// URL expiration time in seconds (1 minute to 7 days)
