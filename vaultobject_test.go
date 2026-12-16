@@ -195,11 +195,12 @@ func TestVaultObjectNewPresignedURLWithOptionalParams(t *testing.T) {
 		"id",
 		"objectId",
 		githubcomcasemarkcasedevgo.VaultObjectNewPresignedURLParams{
-			ContentType: githubcomcasemarkcasedevgo.F("contentType"),
-			ExpiresIn:   githubcomcasemarkcasedevgo.F(int64(60)),
-			Operation:   githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultObjectNewPresignedURLParamsOperationGet),
-			SizeBytes:   githubcomcasemarkcasedevgo.F(int64(1)),
-			Variant:     githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultObjectNewPresignedURLParamsVariantOriginal),
+			ContentDisposition: githubcomcasemarkcasedevgo.F("contentDisposition"),
+			ContentType:        githubcomcasemarkcasedevgo.F("contentType"),
+			ExpiresIn:          githubcomcasemarkcasedevgo.F(int64(60)),
+			Operation:          githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultObjectNewPresignedURLParamsOperationGet),
+			SizeBytes:          githubcomcasemarkcasedevgo.F(int64(1)),
+			Variant:            githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultObjectNewPresignedURLParamsVariantOriginal),
 		},
 	)
 	if err != nil {
