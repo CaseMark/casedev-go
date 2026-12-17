@@ -32,6 +32,7 @@ func TestVaultZipNewWithOptionalParams(t *testing.T) {
 			Entries: githubcomcasemarkcasedevgo.F([]githubcomcasemarkcasedevgo.VaultZipNewParamsEntry{{
 				ObjectID: githubcomcasemarkcasedevgo.F("objectId"),
 				Path:     githubcomcasemarkcasedevgo.F("path"),
+				VaultID:  githubcomcasemarkcasedevgo.F("vaultId"),
 			}}),
 			Filename:        githubcomcasemarkcasedevgo.F("filename"),
 			IdempotencyKey:  githubcomcasemarkcasedevgo.F("x"),

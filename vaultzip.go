@@ -228,6 +228,9 @@ type VaultZipNewParamsEntry struct {
 	// Path inside the zip, such as "Exhibits/Exhibit 1.pdf". Relative, unique ignoring
 	// case, without "." or ".." segments.
 	Path param.Field[string] `json:"path" api:"required"`
+	// Vault holding the object, when it is another vault of your organization.
+	// Defaults to this vault. The zip is stored, signed and reported under this vault.
+	VaultID param.Field[string] `json:"vaultId"`
 }
 
 func (r VaultZipNewParamsEntry) MarshalJSON() (data []byte, err error) {
