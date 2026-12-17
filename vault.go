@@ -30,6 +30,8 @@ type VaultService struct {
 	Options []option.RequestOption
 	// Vault object management, content access, and document operations
 	Assemblies *VaultAssemblyService
+	// Vault object management, content access, and document operations
+	Zips *VaultZipService
 	// Secure document storage with semantic search
 	Folders *VaultFolderService
 	Events  *VaultEventService
@@ -49,6 +51,7 @@ func NewVaultService(opts ...option.RequestOption) (r *VaultService) {
 	r = &VaultService{}
 	r.Options = opts
 	r.Assemblies = NewVaultAssemblyService(opts...)
+	r.Zips = NewVaultZipService(opts...)
 	r.Folders = NewVaultFolderService(opts...)
 	r.Events = NewVaultEventService(opts...)
 	r.Groups = NewVaultGroupService(opts...)
