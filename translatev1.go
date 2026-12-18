@@ -29,6 +29,8 @@ import (
 // the [NewTranslateV1Service] method instead.
 type TranslateV1Service struct {
 	Options []option.RequestOption
+	// Language detection and translation for multilingual legal workflows
+	Jobs *TranslateV1JobService
 }
 
 // NewTranslateV1Service generates a new service that applies the given options to
@@ -37,6 +39,7 @@ type TranslateV1Service struct {
 func NewTranslateV1Service(opts ...option.RequestOption) (r *TranslateV1Service) {
 	r = &TranslateV1Service{}
 	r.Options = opts
+	r.Jobs = NewTranslateV1JobService(opts...)
 	return
 }
 
@@ -58,9 +61,11 @@ func (r *TranslateV1Service) ListLanguages(ctx context.Context, query TranslateV
 	return res, err
 }
 
-// Translate text between languages using Google Cloud Translation API. Supports
-// 100+ languages, automatic language detection, HTML preservation, and batch
-// translation.
+// Translate text between languages with Case.dev Interpres. Supports 100+
+// languages, automatic language detection, HTML preservation, and batch
+// translation. The request returns 202 with a job; poll GET
+// /translate/v1/jobs/{id} for the result, or subscribe a webhook to
+// translation.job.completed and translation.job.failed.
 func (r *TranslateV1Service) Translate(ctx context.Context, body TranslateV1TranslateParams, opts ...option.RequestOption) (res *TranslateV1TranslateResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "translate/v1/translate"
@@ -68,13 +73,14 @@ func (r *TranslateV1Service) Translate(ctx context.Context, body TranslateV1Tran
 	return res, err
 }
 
-// Translate one TXT, DOCX, or searchable PDF document. DOCX and PDF translations
-// use Google and retain as much layout and formatting as possible. For
-// asynchronous Interpres PDF translation, use Vault object translation (POST
-// /vault/{id}/objects/{objectId}/translate).
-func (r *TranslateV1Service) TranslateDocument(ctx context.Context, body TranslateV1TranslateDocumentParams, opts ...option.RequestOption) (res *http.Response, err error) {
+// Translate one TXT, DOCX, or PDF document with Case.dev Interpres, keeping the
+// source format and as much layout as possible. Every PDF page is OCRed and billed
+// at the OCR rate. The request returns 202 with a job; poll GET
+// /translate/v1/jobs/{id} and download the translated file from GET
+// /translate/v1/jobs/{id}/download, or subscribe a webhook to
+// translation.job.completed and translation.job.failed.
+func (r *TranslateV1Service) TranslateDocument(ctx context.Context, body TranslateV1TranslateDocumentParams, opts ...option.RequestOption) (res *TranslateV1TranslateDocumentResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
-	opts = append([]option.RequestOption{option.WithHeader("Accept", "application/octet-stream")}, opts...)
 	path := "translate/v1/document"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -218,14 +224,24 @@ func (r translateV1ListLanguagesResponseDataLanguageJSON) RawJSON() string {
 }
 
 type TranslateV1TranslateResponse struct {
-	Data TranslateV1TranslateResponseData `json:"data"`
-	JSON translateV1TranslateResponseJSON `json:"-"`
+	// Translation job ID
+	ID string `json:"id" api:"required"`
+	// Translation engine
+	Engine TranslateV1TranslateResponseEngine `json:"engine" api:"required"`
+	// Initial job status
+	Status TranslateV1TranslateResponseStatus `json:"status" api:"required"`
+	// URL of the job status endpoint
+	StatusURL string                           `json:"statusUrl" api:"required"`
+	JSON      translateV1TranslateResponseJSON `json:"-"`
 }
 
 // translateV1TranslateResponseJSON contains the JSON metadata for the struct
 // [TranslateV1TranslateResponse]
 type translateV1TranslateResponseJSON struct {
-	Data        apijson.Field
+	ID          apijson.Field
+	Engine      apijson.Field
+	Status      apijson.Field
+	StatusURL   apijson.Field
 	raw         string
 	ExtraFields map[string]apijson.Field
 }
@@ -238,53 +254,95 @@ func (r translateV1TranslateResponseJSON) RawJSON() string {
 	return r.raw
 }
 
-type TranslateV1TranslateResponseData struct {
-	Translations []TranslateV1TranslateResponseDataTranslation `json:"translations"`
-	JSON         translateV1TranslateResponseDataJSON          `json:"-"`
+// Translation engine
+type TranslateV1TranslateResponseEngine string
+
+const (
+	TranslateV1TranslateResponseEngineInterpres TranslateV1TranslateResponseEngine = "interpres"
+)
+
+func (r TranslateV1TranslateResponseEngine) IsKnown() bool {
+	switch r {
+	case TranslateV1TranslateResponseEngineInterpres:
+		return true
+	}
+	return false
 }
 
-// translateV1TranslateResponseDataJSON contains the JSON metadata for the struct
-// [TranslateV1TranslateResponseData]
-type translateV1TranslateResponseDataJSON struct {
-	Translations apijson.Field
-	raw          string
-	ExtraFields  map[string]apijson.Field
+// Initial job status
+type TranslateV1TranslateResponseStatus string
+
+const (
+	TranslateV1TranslateResponseStatusQueued TranslateV1TranslateResponseStatus = "queued"
+)
+
+func (r TranslateV1TranslateResponseStatus) IsKnown() bool {
+	switch r {
+	case TranslateV1TranslateResponseStatusQueued:
+		return true
+	}
+	return false
 }
 
-func (r *TranslateV1TranslateResponseData) UnmarshalJSON(data []byte) (err error) {
+type TranslateV1TranslateDocumentResponse struct {
+	// Translation job ID
+	ID string `json:"id" api:"required"`
+	// Translation engine
+	Engine TranslateV1TranslateDocumentResponseEngine `json:"engine" api:"required"`
+	// Initial job status
+	Status TranslateV1TranslateDocumentResponseStatus `json:"status" api:"required"`
+	// URL of the job status endpoint
+	StatusURL string                                   `json:"statusUrl" api:"required"`
+	JSON      translateV1TranslateDocumentResponseJSON `json:"-"`
+}
+
+// translateV1TranslateDocumentResponseJSON contains the JSON metadata for the
+// struct [TranslateV1TranslateDocumentResponse]
+type translateV1TranslateDocumentResponseJSON struct {
+	ID          apijson.Field
+	Engine      apijson.Field
+	Status      apijson.Field
+	StatusURL   apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *TranslateV1TranslateDocumentResponse) UnmarshalJSON(data []byte) (err error) {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-func (r translateV1TranslateResponseDataJSON) RawJSON() string {
+func (r translateV1TranslateDocumentResponseJSON) RawJSON() string {
 	return r.raw
 }
 
-type TranslateV1TranslateResponseDataTranslation struct {
-	// Detected source language (if source not specified)
-	DetectedSourceLanguage string `json:"detectedSourceLanguage"`
-	// Model used for translation
-	Model string `json:"model"`
-	// Translated text
-	TranslatedText string                                          `json:"translatedText"`
-	JSON           translateV1TranslateResponseDataTranslationJSON `json:"-"`
+// Translation engine
+type TranslateV1TranslateDocumentResponseEngine string
+
+const (
+	TranslateV1TranslateDocumentResponseEngineInterpres TranslateV1TranslateDocumentResponseEngine = "interpres"
+)
+
+func (r TranslateV1TranslateDocumentResponseEngine) IsKnown() bool {
+	switch r {
+	case TranslateV1TranslateDocumentResponseEngineInterpres:
+		return true
+	}
+	return false
 }
 
-// translateV1TranslateResponseDataTranslationJSON contains the JSON metadata for
-// the struct [TranslateV1TranslateResponseDataTranslation]
-type translateV1TranslateResponseDataTranslationJSON struct {
-	DetectedSourceLanguage apijson.Field
-	Model                  apijson.Field
-	TranslatedText         apijson.Field
-	raw                    string
-	ExtraFields            map[string]apijson.Field
-}
+// Initial job status
+type TranslateV1TranslateDocumentResponseStatus string
 
-func (r *TranslateV1TranslateResponseDataTranslation) UnmarshalJSON(data []byte) (err error) {
-	return apijson.UnmarshalRoot(data, r)
-}
+const (
+	TranslateV1TranslateDocumentResponseStatusQueued TranslateV1TranslateDocumentResponseStatus = "queued"
+)
 
-func (r translateV1TranslateResponseDataTranslationJSON) RawJSON() string {
-	return r.raw
+func (r TranslateV1TranslateDocumentResponseStatus) IsKnown() bool {
+	switch r {
+	case TranslateV1TranslateDocumentResponseStatusQueued:
+		return true
+	}
+	return false
 }
 
 type TranslateV1DetectParams struct {
@@ -405,7 +463,7 @@ func (r TranslateV1TranslateParamsModel) IsKnown() bool {
 }
 
 type TranslateV1TranslateDocumentParams struct {
-	// TXT, DOCX, or searchable PDF document (max 20MB)
+	// TXT, DOCX, or PDF document (max 20MB)
 	File param.Field[io.Reader] `json:"file" api:"required" format:"binary"`
 	// Target BCP-47 language code
 	Target param.Field[string] `json:"target" api:"required"`
