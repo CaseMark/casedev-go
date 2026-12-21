@@ -525,6 +525,7 @@ func (r ConnectorV1ConnectionListResponseProvidersSearchScope) IsKnown() bool {
 }
 
 type ConnectorV1ConnectionBrowseResponse struct {
+	// Opaque handle for the next page, valid for one hour; null on the last page.
 	Cursor string                                    `json:"cursor" api:"nullable"`
 	Items  []ConnectorV1ConnectionBrowseResponseItem `json:"items"`
 	JSON   connectorV1ConnectionBrowseResponseJSON   `json:"-"`
@@ -790,6 +791,7 @@ func (r ConnectorV1ConnectionResolveLinkResponseKind) IsKnown() bool {
 }
 
 type ConnectorV1ConnectionSearchResponse struct {
+	// Opaque handle for the next page, valid for one hour; null on the last page.
 	Cursor string `json:"cursor" api:"nullable"`
 	// False when a folder scope covers its direct children only
 	FolderScopeRecursive bool `json:"folder_scope_recursive"`
@@ -1035,8 +1037,11 @@ func (r ConnectorV1ConnectionDeleteParams) URLQuery() (v url.Values) {
 type ConnectorV1ConnectionBrowseParams struct {
 	// Container id to list, or the container containing parent
 	Container param.Field[string] `query:"container"`
-	Cursor    param.Field[string] `query:"cursor"`
-	PageSize  param.Field[int64]  `query:"page_size"`
+	// The cursor from the previous page of this listing, passed back exactly as
+	// received. Cursors expire after an hour; an expired or mismatched cursor returns
+	// 400 invalid_cursor.
+	Cursor   param.Field[string] `query:"cursor"`
+	PageSize param.Field[int64]  `query:"page_size"`
 	// Folder id to list
 	Parent param.Field[string] `query:"parent"`
 	// Optional provider-supported search text
@@ -1124,7 +1129,10 @@ type ConnectorV1ConnectionSearchParams struct {
 	Query param.Field[string] `query:"query" api:"required"`
 	// Container to search in, or the container holding parent
 	Container param.Field[string] `query:"container"`
-	Cursor    param.Field[string] `query:"cursor"`
+	// The cursor from the previous page of this search, passed back exactly as
+	// received. Cursors expire after an hour; an expired or mismatched cursor returns
+	// 400 invalid_cursor.
+	Cursor param.Field[string] `query:"cursor"`
 	// What to search for: files, or folders by name
 	Kind     param.Field[ConnectorV1ConnectionSearchParamsKind] `query:"kind"`
 	PageSize param.Field[int64]                                 `query:"page_size"`
