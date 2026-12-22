@@ -796,8 +796,12 @@ type VaultSearchResponseChunk struct {
 	// Source media timestamp for the first word in the chunk. Present only for
 	// media-backed transcripts with real word timing.
 	StartMs int64 `json:"start_ms"`
-	// Preview of the chunk text (up to 500 characters)
+	// Passage of the chunk that best matches the query (up to 1,000 characters).
+	// Shorter chunks are returned whole.
 	Text string `json:"text"`
+	// True when the chunk holds more text than was returned. Fetch the rest with GET
+	// /vault/:id/objects/:objectId/chunks.
+	TextTruncated bool `json:"text_truncated"`
 	// Ending word index (0-based) in the OCR word list. Use with GET
 	// /vault/:id/objects/:objectId/ocr-words to retrieve bounding boxes for
 	// highlighting.
@@ -823,6 +827,7 @@ type vaultSearchResponseChunkJSON struct {
 	Source         apijson.Field
 	StartMs        apijson.Field
 	Text           apijson.Field
+	TextTruncated  apijson.Field
 	WordEndIndex   apijson.Field
 	WordStartIndex apijson.Field
 	raw            string
