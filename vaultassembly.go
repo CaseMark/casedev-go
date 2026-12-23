@@ -457,10 +457,31 @@ type VaultAssemblyNewParamsVolumesPage struct {
 	Start  param.Field[int64] `json:"start" api:"required"`
 	// false leaves these pages unstamped; they use up no Bates number
 	Bates param.Field[bool] `json:"bates"`
+	// Degrees clockwise to turn these pages from how a viewer shows them, instead of
+	// detecting which way their text runs. Needs pageSize "letter".
+	Turn param.Field[VaultAssemblyNewParamsVolumesPagesTurn] `json:"turn"`
 }
 
 func (r VaultAssemblyNewParamsVolumesPage) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// Degrees clockwise to turn these pages from how a viewer shows them, instead of
+// detecting which way their text runs. Needs pageSize "letter".
+type VaultAssemblyNewParamsVolumesPagesTurn int64
+
+const (
+	VaultAssemblyNewParamsVolumesPagesTurn90  VaultAssemblyNewParamsVolumesPagesTurn = 90
+	VaultAssemblyNewParamsVolumesPagesTurn180 VaultAssemblyNewParamsVolumesPagesTurn = 180
+	VaultAssemblyNewParamsVolumesPagesTurn270 VaultAssemblyNewParamsVolumesPagesTurn = 270
+)
+
+func (r VaultAssemblyNewParamsVolumesPagesTurn) IsKnown() bool {
+	switch r {
+	case VaultAssemblyNewParamsVolumesPagesTurn90, VaultAssemblyNewParamsVolumesPagesTurn180, VaultAssemblyNewParamsVolumesPagesTurn270:
+		return true
+	}
+	return false
 }
 
 // This volume’s own Bates series, numbered from its own start. Same fields as the
