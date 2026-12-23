@@ -40,6 +40,7 @@ func TestVaultAssemblyNewWithOptionalParams(t *testing.T) {
 					Source: githubcomcasemarkcasedevgo.F(int64(0)),
 					Start:  githubcomcasemarkcasedevgo.F(int64(1)),
 					Bates:  githubcomcasemarkcasedevgo.F(true),
+					Turn:   githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultAssemblyNewParamsVolumesPagesTurn90),
 				}}),
 				Bates: githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultAssemblyNewParamsVolumesBates{
 					FontSize:     githubcomcasemarkcasedevgo.F(6.000000),
