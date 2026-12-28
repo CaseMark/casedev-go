@@ -455,6 +455,10 @@ type VaultAssemblyNewParamsVolumesPage struct {
 	End    param.Field[int64] `json:"end" api:"required"`
 	Source param.Field[int64] `json:"source" api:"required"`
 	Start  param.Field[int64] `json:"start" api:"required"`
+	// Degrees clockwise to turn these pages further, from where they would otherwise
+	// land on the sheet: by `turn`, the detected text direction or `orientation`.
+	// Needs pageSize "letter".
+	AddTurn param.Field[VaultAssemblyNewParamsVolumesPagesAddTurn] `json:"addTurn"`
 	// false leaves these pages unstamped; they use up no Bates number
 	Bates param.Field[bool] `json:"bates"`
 	// Degrees clockwise to turn these pages from how a viewer shows them, instead of
@@ -464,6 +468,25 @@ type VaultAssemblyNewParamsVolumesPage struct {
 
 func (r VaultAssemblyNewParamsVolumesPage) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(r)
+}
+
+// Degrees clockwise to turn these pages further, from where they would otherwise
+// land on the sheet: by `turn`, the detected text direction or `orientation`.
+// Needs pageSize "letter".
+type VaultAssemblyNewParamsVolumesPagesAddTurn int64
+
+const (
+	VaultAssemblyNewParamsVolumesPagesAddTurn90  VaultAssemblyNewParamsVolumesPagesAddTurn = 90
+	VaultAssemblyNewParamsVolumesPagesAddTurn180 VaultAssemblyNewParamsVolumesPagesAddTurn = 180
+	VaultAssemblyNewParamsVolumesPagesAddTurn270 VaultAssemblyNewParamsVolumesPagesAddTurn = 270
+)
+
+func (r VaultAssemblyNewParamsVolumesPagesAddTurn) IsKnown() bool {
+	switch r {
+	case VaultAssemblyNewParamsVolumesPagesAddTurn90, VaultAssemblyNewParamsVolumesPagesAddTurn180, VaultAssemblyNewParamsVolumesPagesAddTurn270:
+		return true
+	}
+	return false
 }
 
 // Degrees clockwise to turn these pages from how a viewer shows them, instead of

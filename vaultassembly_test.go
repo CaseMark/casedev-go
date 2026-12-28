@@ -36,11 +36,12 @@ func TestVaultAssemblyNewWithOptionalParams(t *testing.T) {
 			Volumes: githubcomcasemarkcasedevgo.F([]githubcomcasemarkcasedevgo.VaultAssemblyNewParamsVolume{{
 				Filename: githubcomcasemarkcasedevgo.F("filename"),
 				Pages: githubcomcasemarkcasedevgo.F([]githubcomcasemarkcasedevgo.VaultAssemblyNewParamsVolumesPage{{
-					End:    githubcomcasemarkcasedevgo.F(int64(1)),
-					Source: githubcomcasemarkcasedevgo.F(int64(0)),
-					Start:  githubcomcasemarkcasedevgo.F(int64(1)),
-					Bates:  githubcomcasemarkcasedevgo.F(true),
-					Turn:   githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultAssemblyNewParamsVolumesPagesTurn90),
+					End:     githubcomcasemarkcasedevgo.F(int64(1)),
+					Source:  githubcomcasemarkcasedevgo.F(int64(0)),
+					Start:   githubcomcasemarkcasedevgo.F(int64(1)),
+					AddTurn: githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultAssemblyNewParamsVolumesPagesAddTurn90),
+					Bates:   githubcomcasemarkcasedevgo.F(true),
+					Turn:    githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultAssemblyNewParamsVolumesPagesTurn90),
 				}}),
 				Bates: githubcomcasemarkcasedevgo.F(githubcomcasemarkcasedevgo.VaultAssemblyNewParamsVolumesBates{
 					FontSize:     githubcomcasemarkcasedevgo.F(6.000000),
